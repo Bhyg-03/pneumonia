@@ -39,7 +39,7 @@ export function getApiBase(): string {
   if (configured && configured.trim().length > 0) {
     return configured.trim().replace(/\/+$/, "");
   }
-  if (typeof window !== "undefined" && (window.location.port === "8000" || window.location.port === "")) {
+  if (typeof window !== "undefined" && window.location.port !== "5173") {
     return "";
   }
   return "http://localhost:8000";

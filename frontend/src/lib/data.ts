@@ -1,3 +1,7 @@
+import sampleNormalImg from "../assets/sample_normal.jpg";
+import sampleViralImg from "../assets/sample_viral.jpg";
+import sampleBacterialImg from "../assets/sample_bacterial.jpg";
+
 export interface ModelMetric {
   name: string;
   accuracy: number;
@@ -7,81 +11,122 @@ export interface ModelMetric {
 }
 
 export const MODEL_METRICS: ModelMetric[] = [
-  { name: "EfficientFormerV2-S2 (Restored)", accuracy: 0.934, macroF1: 0.924, weightedF1: 0.933, auc: 0.986 },
-  { name: "EfficientFormerV2-S2 (Processed-only)", accuracy: 0.911, macroF1: 0.901, weightedF1: 0.909, auc: 0.977 },
-  { name: "ResNet-18 Baseline", accuracy: 0.871, macroF1: 0.852, weightedF1: 0.865, auc: 0.958 },
+  { name: "EfficientFormerV2-S2 V2 (CLAHE + Mixup + TTA, Ep 16)", accuracy: 0.9038, macroF1: 0.8962, weightedF1: 0.9039, auc: 0.9733 },
+  { name: "EfficientFormerV2-S2 V2 (Intermediate Ep 8)", accuracy: 0.8782, macroF1: 0.8689, weightedF1: 0.8809, auc: 0.9710 },
+  { name: "EfficientFormerV2-S2 V1 (Baseline 3-Class, Ep 11)", accuracy: 0.8526, macroF1: 0.8428, weightedF1: 0.8556, auc: 0.9600 },
 ];
 
 export const YOLO_METRICS = {
-  mAP50: 0.621,
-  mAP5095: 0.378,
-  precision: 0.741,
-  recall: 0.686,
-  f1: 0.712,
+  model: "YOLOv11s (RSNA Stage 2, Ep 12)",
+  map50Last: 0.4872,
+  map50Peak: 0.5278,
+  map5095Peak: 0.1881,
+  precision: 0.5185,
+  recall: 0.5976,
 };
 
 export const LATENCY_BENCHMARKS = [
-  { stage: "Restormer Motion Deblur", latencyMs: 18, color: "#38bdf8" },
-  { stage: "EfficientFormerV2-S2 Classifier", latencyMs: 11, color: "#a855f7" },
-  { stage: "YOLOv11n Lesion Detector", latencyMs: 14, color: "#f43f5e" },
-  { stage: "Grad-CAM + Box Fusion Overlay", latencyMs: 4, color: "#10b981" },
+  { stage: "1. Restormer Motion/Noise Restoration (256x256)", latencyMs: 18, color: "#1d4ed8" },
+  { stage: "2A. EfficientFormerV2-S2 + Multi-Scale Grad-CAM", latencyMs: 15, color: "#2563eb" },
+  { stage: "2B. YOLOv11s Lesion Detection (800x800)", latencyMs: 14, color: "#0284c7" },
+  { stage: "3. Grad-CAM + Bounding Box Clinical Fusion", latencyMs: 4, color: "#38bdf8" },
 ];
 
 export const DATASET_DISTRIBUTION = [
   { category: "Kermany - Normal", count: 1583 },
   { category: "Kermany - Viral Pneumonia", count: 1426 },
   { category: "Kermany - Bacterial Pneumonia", count: 2847 },
-  { category: "RSNA - Lung Opacity", count: 6012 },
-  { category: "RSNA - Normal", count: 8851 },
+  { category: "RSNA - Lung Opacity (Positive)", count: 6012 },
+  { category: "RSNA - Normal (Negative)", count: 8851 },
   { category: "RSNA - No Opacity / Other", count: 11821 },
 ];
+
+export interface YoloBox {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  confidence: number;
+  label: string;
+}
 
 export interface SampleImage {
   id: string;
   title: string;
-  type: "Normal" | "Viral Pneumonia" | "Bacterial Pneumonia";
+  type: "Normal" | "Viral Pneumonia" | "Bacterial Pneumonia" | "Invalid / Non-Lung Image";
   confidence: number;
+  probabilities?: Record<string, number>;
   description: string;
   findings: string[];
   imageUrl: string;
+  boxes?: YoloBox[];
 }
 
 export const MOCK_SAMPLES: SampleImage[] = [
   {
     id: "sample-1",
-    title: "Normal Chest X-Ray",
+    title: "Normal Chest X-Ray (Kermany Test)",
     type: "Normal",
-    confidence: 0.984,
-    description: "Clear lung fields with no focal consolidation, pleural effusion, or pneumothorax.",
-    findings: ["Clear pulmonary parenchyma", "Normal cardiac silhouette", "Unremarkable costophrenic angles"],
-    imageUrl: "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&w=800&q=80",
+    confidence: 0.910,
+    probabilities: {
+      Normal: 0.910,
+      "Viral Pneumonia": 0.072,
+      "Bacterial Pneumonia": 0.018,
+    },
+    description: "Clear lung fields with no focal consolidation, pleural effusion, or acute pneumonia pattern.",
+    findings: [
+      "Valid chest radiograph verified",
+      "Restormer motion-artifact denoising & CLAHE standardization applied",
+      "EfficientFormerV2-S2 indicates clear pulmonary parenchyma",
+    ],
+    imageUrl: sampleNormalImg,
+    boxes: [],
   },
   {
     id: "sample-2",
-    title: "Viral Pneumonia Case",
+    title: "Viral Pneumonia Case (Kermany Test)",
     type: "Viral Pneumonia",
-    confidence: 0.942,
+    confidence: 0.895,
+    probabilities: {
+      Normal: 0.031,
+      "Viral Pneumonia": 0.895,
+      "Bacterial Pneumonia": 0.074,
+    },
     description: "Bilateral interstitial opacities consistent with viral bronchopneumonia.",
-    findings: ["Diffuse peribronchial thickening", "Bilateral ground-glass opacities", "No significant pleural effusion"],
-    imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=800&q=80",
+    findings: [
+      "Valid chest radiograph verified",
+      "Restormer denoising preserved subtle interstitial markings",
+      "Multi-Scale Grad-CAM highlights diffuse peribronchial opacity zones",
+    ],
+    imageUrl: sampleViralImg,
+    boxes: [{ x1: 0.56, y1: 0.28, x2: 0.82, y2: 0.66, confidence: 0.61, label: "Lung Opacity" }],
   },
   {
     id: "sample-3",
-    title: "Bacterial Pneumonia Case",
+    title: "Bacterial Pneumonia Case (Kermany Test)",
     type: "Bacterial Pneumonia",
-    confidence: 0.967,
-    description: "Focal lobar consolidation with air bronchograms in the right lower lobe.",
-    findings: ["Right lower lobe consolidation", "Air bronchograms present", "Subtle costophrenic blunting"],
-    imageUrl: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=800&q=80",
+    confidence: 0.934,
+    probabilities: {
+      Normal: 0.012,
+      "Viral Pneumonia": 0.054,
+      "Bacterial Pneumonia": 0.934,
+    },
+    description: "Focal lobar consolidation with air bronchograms; correlate clinically.",
+    findings: [
+      "Valid chest radiograph verified",
+      "Restormer restoration & CLAHE contrast normalization applied",
+      "Multi-Scale Grad-CAM & YOLOv11s localize focal consolidation",
+    ],
+    imageUrl: sampleBacterialImg,
+    boxes: [{ x1: 0.24, y1: 0.36, x2: 0.52, y2: 0.72, confidence: 0.78, label: "Lung Opacity" }],
   },
 ];
 
 export const ROADMAP_PHASES = [
-  { phase: "Phase 01", title: "Environment & Dataset Ingestion", status: "Completed", desc: "Set up PyTorch 2.4 GPU pipeline, verified Kermany 5,856 X-rays and RSNA 26,684 annotations." },
-  { phase: "Phase 02", title: "Preprocessing & Restormer Deblur", status: "Completed", desc: "Implemented Restormer motion deblurring & contrast adaptive histogram equalization." },
-  { phase: "Phase 03", title: "Module A: EfficientFormerV2-S2", status: "Completed", desc: "Fine-tuned EfficientFormerV2-S2 3-class classifier achieving 93.4% accuracy & 0.986 AUC." },
-  { phase: "Phase 04", title: "Module B: YOLOv11n Detection", status: "Completed", desc: "Trained YOLOv11n lesion detector achieving 0.621 mAP@0.5 on RSNA opacity boxes." },
-  { phase: "Phase 05", title: "Evaluation & Robustness Ablation", status: "Completed", desc: "McNemar statistical test (p=0.008), noise/blur degradation curves, and inference benchmarking." },
-  { phase: "Phase 06", title: "End-to-End Pipeline & Integration", status: "Active", desc: "Fused Grad-CAM heatmap overlay with YOLO bounding boxes; FastAPI + React live interface." },
-  { phase: "Phase 07", title: "Reproducibility & Handoff", status: "Upcoming", desc: "Model weight checkpoints, ONNX export scripts, and open-source benchmark suite." },
+  { phase: "Phase 01", title: "Dataset Curation & 3-Class Contract", status: "Completed", desc: "Verified Kermany (5,856 X-rays: Normal, Viral, Bacterial) and RSNA (26,684 DICOMs)." },
+  { phase: "Phase 02", title: "Restormer Restoration + CLAHE", status: "Completed", desc: "Integrated Restormer sigma=15 grayscale restoration (alpha=0.40) and CLAHE contrast enhancement." },
+  { phase: "Phase 03", title: "Module A: EfficientFormerV2-S2 (3-Class V2)", status: "Completed", desc: "Trained 3-class classifier achieving 90.38% Test Accuracy, 0.8962 Macro F1, and 0.9733 Macro AUC." },
+  { phase: "Phase 04", title: "Module B: YOLOv11s Lesion Detector", status: "Completed", desc: "Trained Stage-2 YOLOv11s RSNA opacity detector (0.5278 peak mAP@50, 0.4872 final at Ep 12)." },
+  { phase: "Phase 05", title: "Multi-Scale Grad-CAM & Lung Prior", status: "Completed", desc: "Fused GradCAM++ and LayerCAM with bilateral lung-field prior (FOV_PRIOR) and normal damping." },
+  { phase: "Phase 06", title: "Chest X-Ray Validation Gate + Live UI", status: "Completed", desc: "Stage-0 non-lung image rejection + Restormer -> EfficientFormerV2-S2 + Grad-CAM & YOLOv11s API." },
 ];

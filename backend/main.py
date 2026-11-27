@@ -1,21 +1,30 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from contextlib import asynccontextmanager
+import io
+import os
 import time
 
-app = FastAPI(title="LM Arena Backend API", description="API for managing LM Arena interactions")
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from PIL import Image
 
-# Configure CORS
-origins = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:4173",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-    "http://localhost:5503",
-    "http://127.0.0.1:5503",
-    "*"
-]
+from pipeline import PneumoAIPipeline
+
+pipeline = PneumoAIPipeline()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    pipeline.load_models()
+    yield
+
+
+app = FastAPI(
+    title="PneumoAI Clinical Diagnostic API",
+    description="Integrated Restormer + EfficientFormerV2-S2 + Multi-Scale Grad-CAM + YOLOv11s inference backend",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,62 +34,69 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-import os
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FRONTEND_DIR = os.path.join(PROJECT_ROOT, "frontend")
 
-frontend_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
-app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+if os.path.isdir(FRONTEND_DIR):
+    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
 
 @app.get("/")
 def read_root():
-    dist_file = os.path.join(frontend_path, "dist", "index.html")
+    dist_file = os.path.join(FRONTEND_DIR, "dist", "index.html")
     if os.path.exists(dist_file):
         return FileResponse(dist_file)
-    return FileResponse(os.path.join(frontend_path, "index.html"))
+    return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
 
-
-# ----------------- Models -----------------
-
-class ChatRequest(BaseModel):
-    prompt: str
-    model_name: str = "default-model"
-
-class ChatResponse(BaseModel):
-    response: str
-    inference_time_ms: float
-
-# ---------------- Endpoints ----------------
 
 @app.get("/api/health")
 def health_check():
-    """
-    Simple endpoint to check if the backend is running.
-    """
-    return {"status": "healthy", "timestamp": time.time()}
+    """Reports backend status, compute device, and loaded pipeline checkpoints."""
+    return {
+        "status": "healthy" if pipeline.loaded else "initializing",
+        "device": str(pipeline.device),
+        "models_loaded": pipeline.loaded,
+        "pipeline": {
+            "restorer": pipeline.restorer_path.name,
+            "classifier": pipeline.classifier_path.name,
+            "detector": pipeline.detector_path.name,
+            "classes": pipeline.class_names,
+        },
+        "timestamp": time.time(),
+    }
 
-@app.post("/api/chat", response_model=ChatResponse)
-def mock_chat_endpoint(request: ChatRequest):
+
+@app.post("/api/predict")
+async def predict_xray(
+    file: UploadFile = File(...),
+    use_restormer: bool = Form(True),
+    yolo_conf: float = Form(0.15),
+):
     """
-    Mock endpoint to serve as a boilerplate for the Interactive Demo section.
-    You will replace the time.sleep and dummy text with actual model inference logic.
+    Runs the full diagnostic pipeline on an uploaded chest radiograph:
+      1) Restormer denoising & enhancement
+      2A) EfficientFormerV2-S2 (3-class TTA) + Multi-Scale Grad-CAM opacity heatmap
+      2B) YOLOv11s lung opacity bounding box localization
     """
-    start_time = time.time()
-    
-    # Simulate processing time (e.g. running inference)
-    time.sleep(1.2)
-    
-    dummy_response = f"This is a simulated response to your prompt: '{request.prompt}'. Replace this logic with your real AI model implementation."
-    
-    end_time = time.time()
-    inference_time = (end_time - start_time) * 1000
-    
-    return ChatResponse(
-        response=dummy_response,
-        inference_time_ms=inference_time
-    )
+    if not file.content_type or not file.content_type.startswith("image/"):
+        # Allow missing/octet-stream content_type if PIL can open it, otherwise fail cleanly
+        pass
+
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Empty file uploaded.")
+
+    try:
+        pil_img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid image file: {exc}") from exc
+
+    clamped_conf = max(0.05, min(0.95, float(yolo_conf)))
+    result = pipeline.predict(pil_img, use_restormer=use_restormer, yolo_conf=clamped_conf)
+    return result
+
 
 if __name__ == "__main__":
     import uvicorn
-    # This allows you to run `python main.py` directly for testing
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=False)

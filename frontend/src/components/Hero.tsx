@@ -1,5 +1,5 @@
-import React from "react";
-import { ArrowRight, ShieldCheck, Zap, Activity, Cpu, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Cpu, ShieldCheck, Stethoscope, Activity } from "lucide-react";
+import sampleBacterialImg from "../assets/sample_bacterial.jpg";
 
 interface HeroProps {
   onRunDemo: () => void;
@@ -8,58 +8,134 @@ interface HeroProps {
 
 export default function Hero({ onRunDemo, onExploreArchitecture }: HeroProps) {
   return (
-    <section className="relative overflow-hidden py-16 lg:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-mono uppercase tracking-wider mb-8">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Restormer + EfficientFormerV2-S2 + YOLOv11n Fused Diagnostic Suite</span>
-        </div>
+    <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#f5f9ff] to-[#f8fbff] pt-12 pb-16 lg:pt-16 lg:pb-24 border-b border-blue-100">
+      <div className="absolute inset-0 medical-grid-bg pointer-events-none" />
 
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight">
-          Next-Generation Chest X-Ray <br />
-          <span className="bg-gradient-to-r from-cyan-400 via-violet-400 to-rose-400 bg-clip-text text-transparent">
-            Pneumonia Classification & Detection
-          </span>
-        </h1>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid lg:grid-cols-12 gap-12 items-center">
+          {/* Left Column: Clinical Value Proposition */}
+          <div className="lg:col-span-7 text-left">
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold tracking-wide mb-6">
+              <ShieldCheck className="w-4 h-4 text-blue-600" />
+              <span>AI-Assisted Thoracic Radiology · Restormer + EfficientFormerV2 + YOLOv11s</span>
+            </div>
 
-        <p className="mt-6 text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto font-light">
-          An end-to-end deep learning framework combining Restormer motion restoration, 3-class classification, and instant lesion localization with fused Grad-CAM explainability.
-        </p>
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-slate-900 leading-[1.12] font-display">
+              Precision Chest X-Ray{" "}
+              <span className="text-blue-600">Pneumonia Diagnostics</span>{" "}
+              for Modern Clinicians
+            </h1>
 
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            onClick={onRunDemo}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-violet-600 to-rose-500 text-white font-semibold shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.02] transition-all flex items-center justify-center space-x-2"
-          >
-            <span>Try Interactive Demo</span>
-            <ArrowRight className="w-5 h-5" />
-          </button>
+            <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
+              An integrated medical imaging suite combining Restormer denoising,
+              3-class pulmonary classification (Normal, Viral, Bacterial), and real-time
+              YOLOv11s lesion localization with explainable Multi-Scale Grad-CAM heatmaps.
+            </p>
 
-          <button
-            onClick={onExploreArchitecture}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-semibold hover:bg-slate-800 transition-all flex items-center justify-center space-x-2"
-          >
-            <Cpu className="w-5 h-5 text-violet-400" />
-            <span>Explore Architecture</span>
-          </button>
-        </div>
+            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+              <button
+                type="button"
+                onClick={onRunDemo}
+                className="px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-600/20 transition-all flex items-center justify-center space-x-2 cursor-pointer"
+              >
+                <Stethoscope className="w-5 h-5" />
+                <span>Launch Diagnostic Suite</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
-        <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 text-left max-w-4xl mx-auto">
-          <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl backdrop-blur-sm">
-            <div className="text-2xl font-bold text-cyan-400 font-mono">93.4%</div>
-            <div className="text-xs text-slate-400 uppercase tracking-wider mt-1">Classification Accuracy</div>
+              <button
+                type="button"
+                onClick={onExploreArchitecture}
+                className="px-7 py-3.5 rounded-xl bg-white border border-blue-200 text-blue-700 font-semibold hover:bg-blue-50 transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-xs"
+              >
+                <Cpu className="w-5 h-5 text-blue-600" />
+                <span>View Clinical Validation</span>
+              </button>
+            </div>
+
+            {/* Clinical Metrics Strip */}
+            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div className="bg-white border border-blue-100 p-4 rounded-2xl shadow-xs">
+                <div className="text-2xl font-bold text-blue-700 font-mono tabular">90.4%</div>
+                <div className="text-[11px] font-medium text-slate-500 mt-1">3-Class Accuracy</div>
+              </div>
+              <div className="bg-white border border-blue-100 p-4 rounded-2xl shadow-xs">
+                <div className="text-2xl font-bold text-blue-700 font-mono tabular">0.973</div>
+                <div className="text-[11px] font-medium text-slate-500 mt-1">Macro ROC-AUC</div>
+              </div>
+              <div className="bg-white border border-blue-100 p-4 rounded-2xl shadow-xs">
+                <div className="text-2xl font-bold text-blue-700 font-mono tabular">0.528</div>
+                <div className="text-[11px] font-medium text-slate-500 mt-1">YOLOv11s Peak mAP@50</div>
+              </div>
+              <div className="bg-white border border-blue-100 p-4 rounded-2xl shadow-xs">
+                <div className="text-2xl font-bold text-blue-700 font-mono tabular">32,540</div>
+                <div className="text-[11px] font-medium text-slate-500 mt-1">Validated X-Rays</div>
+              </div>
+            </div>
           </div>
-          <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl backdrop-blur-sm">
-            <div className="text-2xl font-bold text-violet-400 font-mono">0.986</div>
-            <div className="text-xs text-slate-400 uppercase tracking-wider mt-1">ROC-AUC Score</div>
-          </div>
-          <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl backdrop-blur-sm">
-            <div className="text-2xl font-bold text-rose-400 font-mono">47 ms</div>
-            <div className="text-xs text-slate-400 uppercase tracking-wider mt-1">End-to-End Latency</div>
-          </div>
-          <div className="bg-slate-900/60 border border-slate-800 p-4 rounded-xl backdrop-blur-sm">
-            <div className="text-2xl font-bold text-emerald-400 font-mono">32,540</div>
-            <div className="text-xs text-slate-400 uppercase tracking-wider mt-1">Combined Dataset Size</div>
+
+          {/* Right Column: Doctor Portal Preview Card */}
+          <div className="lg:col-span-5">
+            <div className="bg-white rounded-3xl border border-blue-200/80 shadow-xl shadow-blue-900/8 overflow-hidden">
+              {/* Card Header */}
+              <div className="bg-blue-600 px-6 py-4 flex items-center justify-between text-white">
+                <div className="flex items-center space-x-2.5">
+                  <Activity className="w-5 h-5 text-sky-200" />
+                  <div>
+                    <div className="text-sm font-semibold">Radiology Triage Preview</div>
+                    <div className="text-[11px] text-blue-100 font-mono">CASE #CXR-2026-084</div>
+                  </div>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-mono font-medium">
+                  READY
+                </span>
+              </div>
+
+              {/* Card Body */}
+              <div className="p-6 space-y-5">
+                <div className="relative rounded-2xl overflow-hidden bg-slate-900 aspect-[16/10] border border-blue-100">
+                  <img
+                    src={sampleBacterialImg}
+                    alt="Clinical Chest Radiograph Preview"
+                    className="w-full h-full object-cover opacity-90"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/25 via-sky-400/15 to-transparent pointer-events-none" />
+                  <div className="absolute top-[24%] left-[32%] w-[36%] h-[40%] border-2 border-sky-400 bg-sky-400/10 rounded-md flex items-start p-1.5">
+                    <span className="bg-blue-600 text-white text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold">
+                      Opacity 0.92
+                    </span>
+                  </div>
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-white bg-slate-900/75 backdrop-blur-xs px-3 py-1.5 rounded-lg">
+                    <span>Restormer: Deblurred</span>
+                    <span className="text-sky-300">Grad-CAM Active</span>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50/70 border border-blue-100 rounded-2xl p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                      Primary Assessment
+                    </span>
+                    <span className="text-xs font-mono font-bold text-blue-700">96.7% Confidence</span>
+                  </div>
+                  <div className="text-lg font-bold text-slate-900">Bacterial Pneumonia</div>
+                  <div className="w-full bg-blue-100 h-2 rounded-full mt-2.5 overflow-hidden">
+                    <div className="bg-blue-600 h-full rounded-full w-[96.7%]" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-2 text-xs text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                    <span>Right lower lobe focal consolidation localized</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-xs text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                    <span>Restormer denoising &amp; CLAHE standardization active</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

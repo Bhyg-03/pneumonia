@@ -1,7 +1,6 @@
-import React from "react";
-import { Activity, Cpu, LayoutDashboard, Play, Sparkles } from "lucide-react";
+import { Activity, Cpu, LayoutDashboard, Stethoscope } from "lucide-react";
 
-export type ViewMode = "home" | "demo" | "architecture";
+export type ViewMode = "home" | "demo" | "results" | "architecture";
 
 interface NavProps {
   activeView: ViewMode;
@@ -9,63 +8,81 @@ interface NavProps {
 }
 
 export default function Nav({ activeView, setActiveView }: NavProps) {
+  const isDiagnosticActive = activeView === "demo" || activeView === "results";
+
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-md bg-slate-950/70 border-b border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div 
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-blue-100 shadow-xs">
+      {/* Top subtle clinical info bar */}
+      <div className="bg-blue-700 text-white text-[11px] font-medium py-1.5 px-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <span className="inline-block w-2 h-2 rounded-full bg-sky-300 animate-pulse" />
+            <span>Clinical Pulmonology &amp; Thoracic Radiology Decision Support</span>
+          </span>
+          <span className="hidden sm:inline font-mono text-blue-100">
+            Restormer · EfficientFormerV2-S2 · Grad-CAM · YOLOv11s
+          </span>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <button
+          type="button"
           onClick={() => setActiveView("home")}
-          className="flex items-center space-x-3 cursor-pointer group"
+          className="flex items-center space-x-3 cursor-pointer group text-left"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-violet-600 to-rose-500 p-0.5 shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
-            <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-              <Activity className="w-5 h-5 text-cyan-400" />
-            </div>
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+            <Stethoscope className="w-5 h-5 text-white" />
           </div>
           <div>
-            <span className="text-xl font-bold bg-gradient-to-r from-cyan-400 via-violet-400 to-rose-400 bg-clip-text text-transparent">
-              PneumoAI
+            <span className="text-xl font-bold tracking-tight text-slate-900 font-display">
+              Pneumo<span className="text-blue-600">AI</span>
             </span>
-            <span className="block text-[10px] font-mono text-cyan-400/80 -mt-1 tracking-wider uppercase">
-              Deep Diagnostic System
+            <span className="block text-[10px] font-mono text-blue-600 font-semibold -mt-0.5 tracking-wider uppercase">
+              Medical Imaging Suite
             </span>
           </div>
-        </div>
+        </button>
 
-        <nav className="flex items-center space-x-2 sm:space-x-4">
+        <nav className="flex items-center space-x-1.5 sm:space-x-2">
           <button
+            type="button"
             onClick={() => setActiveView("home")}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
+            className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center space-x-2 cursor-pointer ${
               activeView === "home"
-                ? "bg-slate-800 text-cyan-400 border border-slate-700 shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+                ? "bg-blue-50 text-blue-700 border border-blue-200"
+                : "text-slate-600 hover:text-blue-700 hover:bg-blue-50/60"
             }`}
           >
             <LayoutDashboard className="w-4 h-4" />
-            <span>Overview</span>
+            <span className="hidden md:inline">Overview</span>
           </button>
 
           <button
-            onClick={() => setActiveView("demo")}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
-              activeView === "demo"
-                ? "bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-lg shadow-cyan-500/25"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
-            }`}
-          >
-            <Play className="w-4 h-4 fill-current" />
-            <span>Interactive Demo</span>
-          </button>
-
-          <button
+            type="button"
             onClick={() => setActiveView("architecture")}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
+            className={`px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center space-x-2 cursor-pointer ${
               activeView === "architecture"
-                ? "bg-slate-800 text-violet-400 border border-slate-700 shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-900"
+                ? "bg-blue-50 text-blue-700 border border-blue-200"
+                : "text-slate-600 hover:text-blue-700 hover:bg-blue-50/60"
             }`}
           >
             <Cpu className="w-4 h-4" />
-            <span>Architecture & Benchmarks</span>
+            <span className="hidden md:inline">Clinical Validation</span>
+            <span className="md:hidden">Validation</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveView("demo")}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center space-x-2 cursor-pointer ${
+              isDiagnosticActive
+                ? "bg-blue-700 text-white shadow-md shadow-blue-700/25"
+                : "bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-600/20"
+            }`}
+          >
+            <Activity className="w-4 h-4" />
+            <span>Diagnostic Suite</span>
           </button>
         </nav>
       </div>

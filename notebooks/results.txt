@@ -1,0 +1,186 @@
+================================================================================
+PNEUMOAI — COMPLETE MODEL METRICS, STOPPING EPOCHS & DATASET SPLITTING REPORT
+Generated: 2026-11-28
+================================================================================
+
+--------------------------------------------------------------------------------
+1. ACTIVE PRODUCTION MODELS (models/)
+--------------------------------------------------------------------------------
+
+[1A] CLASSIFIER (BEST MODEL) — EfficientFormerV2-S2 (3-Class V2, Fast Schedule)
+  Files:
+    - models/classifier/best_efficientformerv2_s2_3class_v2.pth (49.44 MB)
+    - models/classifier/efficientformerv2_s2_3class_v2.onnx (1.96 MB)
+    - models/classifier/efficientformerv2_s2_3class_v2.onnx.data (48.72 MB)
+  Backbone / Setup:
+    - Model: efficientformerv2_s2.snap_dist_in1k (timm)
+    - Classes (3): NORMAL (0), VIRAL_PNEUMONIA (1), BACTERIAL_PNEUMONIA (2)
+    - Input Size: 224 x 224 | Batch Size: 64 | Seed: 42
+    - Techniques: CLAHE (clip=2.0), Balanced Sqrt Class Weights, Label Smoothing (0.05),
+                  Mixup (alpha=0.2), OneCycleLR, AMP, 2-Pass Horizontal-Flip TTA
+  Stopping / Checkpoint Epoch:
+    - Configured Max Epochs: 16 | Early Stopping Patience: 5
+    - Stopped At: Epoch 16 / 16 (completed full 16 epochs)
+    - Best Checkpoint Saved At: Epoch 16 (highest Val Macro F1 / final convergence)
+  Validation Metrics (785 Val Scans, Epoch 16):
+    - Val Accuracy : 82.42% (0.8242)
+    - Val Macro F1 : 0.8185
+    - Val Loss     : 0.5635
+  Held-Out Test Metrics (624 Test Scans, with TTA):
+    - Test Accuracy       : 90.38% (0.9038)
+    - Test Macro F1       : 0.8962
+    - Test Weighted F1    : 0.9039
+    - Test Macro AUC (OvR): 0.9733
+  Per-Class ROC-AUC (from results/classifier/training_evaluation_3class_v2.png):
+    - NORMAL              : 0.984
+    - VIRAL_PNEUMONIA     : 0.961
+    - BACTERIAL_PNEUMONIA : 0.976
+  Test Confusion Matrix (624 Scans):
+    - True NORMAL (234)              -> 205 NORMAL | 23 VIRAL |  6 BACTERIAL
+    - True VIRAL_PNEUMONIA (148)     ->   0 NORMAL | 126 VIRAL | 22 BACTERIAL
+    - True BACTERIAL_PNEUMONIA (242) ->   7 NORMAL |  2 VIRAL | 233 BACTERIAL
+  Plots:
+    - results/classifier/training_evaluation_3class_v2.png
+    - results/classifier/gradcam_3class_verification.png
+
+[1B] LESION DETECTOR — YOLOv11s (Stage 2 Fine-Tune on RSNA Lung Opacity)
+  File:
+    - models/detector/stage2_last.pt (19.19 MB)
+  Backbone / Setup:
+    - Framework: Ultralytics 8.4.216
+    - Stage 2 Base Weights: /kaggle/working/rsna_yolo11s_runs/yolo11s_clahe_nomosaic/weights/best.pt
+    - Run Name: yolo11s_stage2_high_map | Dataset YAML: rsna_pneumonia_stage2.yaml
+    - Classes (1): Lung Opacity (nc=1)
+    - Input Size: 800 x 800 | Batch Size: 16 | lr0: 0.0002 | cos_lr: True | mosaic: 0.25 | Seed: 42
+  Stopping / Epoch Info:
+    - Configured Max Epochs: 20 | Early Stopping Patience: 8
+    - Stopped At: Epoch 12 / 20 (early-stopped; best fitness 0.1881 was at Epoch 4)
+    - Total Training Time (12 epochs): 1571.41s (~26.2 minutes)
+  Final Saved Epoch Metrics (Epoch 12 — weights inside stage2_last.pt):
+    - Precision  : 0.5185 (51.85%)
+    - Recall     : 0.5976 (59.76%)
+    - mAP@50     : 0.4872 (48.72%)
+    - mAP@50-95  : 0.1604 (16.04%)
+    - Val Losses : box=2.3374 | cls=5.1880 | dfl=2.5105
+  Peak Metrics Observed Across Epochs 1-12:
+    - Best mAP@50    : 0.5278 (52.78%) at Epoch 3
+    - Best mAP@50-95 : 0.1881 (18.81%) at Epoch 4
+    - Best Precision : 0.5382 (53.82%) at Epoch 4
+    - Best Recall    : 0.6170 (61.70%) at Epoch 6
+  Epoch-by-Epoch History (Epochs 1 -> 12):
+    Ep  1: P=0.4957  R=0.5616  mAP50=0.4799  mAP50-95=0.1601
+    Ep  2: P=0.5354  R=0.5815  mAP50=0.5155  mAP50-95=0.1737
+    Ep  3: P=0.5264  R=0.5834  mAP50=0.5278  mAP50-95=0.1801  <-- Peak mAP50
+    Ep  4: P=0.5382  R=0.5720  mAP50=0.5244  mAP50-95=0.1881  <-- Peak mAP50-95 & Precision
+    Ep  5: P=0.5216  R=0.5911  mAP50=0.5048  mAP50-95=0.1724
+    Ep  6: P=0.5183  R=0.6170  mAP50=0.5185  mAP50-95=0.1801  <-- Peak Recall
+    Ep  7: P=0.4959  R=0.5759  mAP50=0.4791  mAP50-95=0.1647
+    Ep  8: P=0.5029  R=0.5859  mAP50=0.4956  mAP50-95=0.1750
+    Ep  9: P=0.5054  R=0.5806  mAP50=0.4969  mAP50-95=0.1696
+    Ep 10: P=0.5301  R=0.5806  mAP50=0.5132  mAP50-95=0.1740
+    Ep 11: P=0.5294  R=0.5806  mAP50=0.4983  mAP50-95=0.1698
+    Ep 12: P=0.5185  R=0.5976  mAP50=0.4872  mAP50-95=0.1604  <-- Early-stopped (saved)
+
+[1C] RADIOGRAPH RESTORER / DENOISER — Restormer (Pretrained Sigma=15)
+  Files:
+    - models/restorer/gaussian_gray_denoising_sigma15.pth (104.60 MB)
+    - models/restorer/restormer_arch.py
+    - models/restorer/pipeline_models.py (RestormerXRayEnhancer)
+  Setup:
+    - Architecture: Restormer (inp=1, out=1, dim=48, blocks=[4,6,6,8],
+                    refinement=4, heads=[1,2,4,8], LayerNorm="BiasFree")
+    - Inference Config: work_size=256, blend_alpha=0.40 (40% Restormer + 60% input)
+  Stopping / Metrics:
+    - Pretrained off-the-shelf Restormer Gaussian grayscale denoising (sigma=15)
+      checkpoint; no custom training epoch/accuracy metadata stored inside.
+
+
+--------------------------------------------------------------------------------
+2. SUPERSEDED / ARCHIVED MODELS (archive/superseded_models/)
+--------------------------------------------------------------------------------
+
+[2A] EfficientFormerV2-S2 (3-Class V1)
+  - File: archive/superseded_models/best_efficientformerv2_s2_3class_v1.pth (49.44 MB)
+  - Config: 3 classes, 224x224, Batch=32, Max Epochs=25, Patience=7 (no CLAHE/Mixup/TTA)
+  - Best / Stopped: Best checkpoint saved at Epoch 11 (patience=7, max=25; exact stop epoch not stored in .pth)
+  - Val Metrics (785 scans): Val Acc = 81.15% | Val Macro F1 = 0.8092
+  - Test Metrics (624 scans):
+      Accuracy = 85.26% | Macro F1 = 0.8428 | Weighted F1 = 0.8556 | Macro AUC = 0.9600
+      Per-Class Test F1: NORMAL=0.8720 (P=0.9787, R=0.7863) |
+                         VIRAL=0.7553  (P=0.6831, R=0.8446) |
+                         BACTERIAL=0.9010 (P=0.8814, R=0.9215)
+
+[2B] EfficientFormerV2-S2 (3-Class V2 — Mid-Run Epoch 8 Checkpoint)
+  - File: archive/superseded_models/best_efficientformerv2_s2_3class_v2_epoch8_old.pth (49.44 MB)
+  - Config: 3 classes, 224x224, Batch=32, Max Epochs=30, Patience=10
+  - Best / Stopped: Checkpoint saved at Epoch 8 (superseded by fast 16-epoch Epoch 16 run)
+  - Val Metrics (785 scans): Val Acc = 82.04% | Val Macro F1 = 0.8228 | Val Loss = 0.5434
+  - Session Test Report Observed (prior to final fast run):
+      Accuracy = 87.82% | Macro F1 = 0.8689 | Weighted F1 = 0.8809 | Macro AUC = 0.9710
+      Per-Class Test F1: NORMAL=0.8961 (P=0.9749, R=0.8291) |
+                         VIRAL=0.7866  (P=0.7167, R=0.8716) |
+                         BACTERIAL=0.9240 (P=0.9184, R=0.9298)
+      (Note: test_metrics dict was not written into this old .pth file)
+
+[2C] MiniDAViT (Old 2-Class EfficientFormerV2-S2 + CNN Head)
+  - File: archive/superseded_models/best_efficientformerv2_s2_2class_old.pth (49.71 MB)
+  - Config: 2 classes (NORMAL, PNEUMONIA), 224x224, Batch=32, Max Epochs=20, Patience=6
+  - Best / Stopped: Best checkpoint saved at Epoch 7 (patience=6, max=20; exact stop epoch not stored in .pth)
+  - Val Metrics (785 scans): Val Acc = 91.56% | Val Loss = 0.2832
+  - Test Metrics: Not saved inside checkpoint.
+
+
+--------------------------------------------------------------------------------
+3. DATASET SPLITTING DETAILS (EXTRA)
+--------------------------------------------------------------------------------
+
+[3A] KERMANY CHEST X-RAY DATASET (Total: 5,856 images)
+  Class Distribution Across Full Dataset (3-Class Breakdown):
+    - NORMAL              : 1,583 images (27.03%)
+    - VIRAL_PNEUMONIA     : 1,426 images (24.35%)
+    - BACTERIAL_PNEUMONIA : 2,847 images (48.62%)
+    - Total               : 5,856 images (100.00%)
+
+  Split Strategy A — Kaggle 3-Class Notebook (Used by Active & Superseded Classifier Checkpoints):
+    Why: Original Kaggle val/ folder only has 16 images (8 NORMAL, 8 PNEUMONIA), which is too
+         small for early stopping. We merged original train/ (5,216) + val/ (16) = 5,232 images
+         and applied StratifiedShuffleSplit (85% Train / 15% Val, seed=42), keeping the
+         official Kaggle test/ folder (624 images) 100% untouched as the held-out test set.
+    Exact Counts:
+      - Train Split (85% of 5,232) : 4,447 images (75.94% of total 5,856)
+      - Val Split   (15% of 5,232) :   785 images (13.40% of total 5,856)
+      - Test Split  (Official)     :   624 images (10.66% of total 5,856)
+          -> Test NORMAL              : 234 images
+          -> Test VIRAL_PNEUMONIA     : 148 images
+          -> Test BACTERIAL_PNEUMONIA : 242 images
+
+  Split Strategy B — Local Repo Script Contract (scripts/02_split_kermany.py):
+    - Strategy: Stratified 70% Train / 15% Val / 15% Test across all verified images (seed=42),
+                discarding Kaggle's original test/val boundaries.
+    - Expected Approximate Counts (for 5,856 images):
+      - Train (70%) : ~4,099 images
+      - Val   (15%) :   ~878 images
+      - Test  (15%) :   ~879 images
+
+[3B] RSNA PNEUMONIA DETECTION DATASET (Total: 26,684 Stage-2 Training DICOMs)
+  Class / Category Distribution (Full RSNA Stage-2 Corpus):
+    - Lung Opacity (Positive, has >= 1 bbox) :  6,012 images (22.53%)
+    - Normal (Negative, no bbox)             :  8,851 images (33.17%)
+    - No Lung Opacity / Not Normal (no bbox) : 11,821 images (44.30%)
+    - Total                                  : 26,684 images (100.00%)
+
+  Split Strategy — Local Repo Script Contract (scripts/06_rsna_split_and_yaml.py):
+    - Strategy: Stratified 80% Train / 15% Val / 5% Test by has_box (Positive=6,012 vs Negative=20,672), seed=42.
+    - Exact Split Counts (out of 26,684):
+      - Train Split (80%) : 21,347 images (4,810 Positive + 16,537 Negative)
+      - Val Split   (15%) :  4,003 images (  902 Positive +  3,101 Negative)
+      - Test Split   (5%) :  1,334 images (  300 Positive +  1,034 Negative)
+    - Note on Kaggle YOLOv11s Checkpoint (models/detector/stage2_last.pt):
+      - Trained on rsna_pneumonia_stage2.yaml (seed=42, fraction=1.0, single class: opacity).
+        Exact Kaggle YAML split counts are external to the .pt metadata.
+
+[3C] COMBINED PROJECT CORPUS
+  - Kermany (Classification) :  5,856 images
+  - RSNA    (Localization)   : 26,684 images
+  - Combined Total           : 32,540 chest radiographs
+================================================================================

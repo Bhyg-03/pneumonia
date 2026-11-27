@@ -35,6 +35,10 @@ export interface DiagnosticResult extends DiagnosticResponse {
 }
 
 export function getApiBase(): string {
+  const configured = import.meta.env.VITE_API_URL;
+  if (configured && configured.trim().length > 0) {
+    return configured.trim().replace(/\/+$/, "");
+  }
   if (typeof window !== "undefined" && (window.location.port === "8000" || window.location.port === "")) {
     return "";
   }
